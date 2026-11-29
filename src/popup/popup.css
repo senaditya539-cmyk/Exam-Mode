@@ -1,0 +1,110 @@
+body {
+  width: 300px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  font-size: 15px;
+  margin: 0;
+  flex: 1;
+}
+
+header a {
+  text-decoration: none;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+main {
+  padding: 18px 14px 10px;
+  text-align: center;
+}
+
+.phase {
+  margin: 0;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+}
+
+body[data-phase="focus"] .phase {
+  color: var(--primary);
+}
+
+body[data-phase="break"] .phase {
+  color: var(--break);
+}
+
+.timer {
+  font-size: 52px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 14px;
+  letter-spacing: -0.02em;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.actions button {
+  min-width: 110px;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+.stats {
+  margin: 14px 0 0;
+  font-size: 12px;
+}
+
+.banner {
+  margin: 12px 14px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.banner p {
+  margin: 0 0 8px;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.site {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+footer button {
+  padding: 5px 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+}

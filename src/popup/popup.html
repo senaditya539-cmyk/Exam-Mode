@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Exam Mode</title>
+    <link rel="stylesheet" href="../lib/theme.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="../icons/icon-32.png" alt="" width="20" height="20" />
+      <h1>Exam Mode</h1>
+      <a id="open-options" href="#" title="Settings" aria-label="Settings">⚙︎</a>
+    </header>
+
+    <div id="permission-banner" class="banner hidden" role="alert">
+      <p>Exam Mode needs access to websites to block distractions.</p>
+      <button id="grant-permission" class="primary">Allow access</button>
+    </div>
+
+    <main>
+      <p id="phase-label" class="phase">Ready to focus</p>
+      <p id="timer" class="timer" aria-live="polite">25:00</p>
+
+      <div class="actions">
+        <button id="start" class="primary">Start focus</button>
+        <button id="stop" class="hidden">Stop</button>
+        <button id="skip-break" class="primary hidden">Skip break</button>
+        <button id="end-break" class="hidden">End</button>
+      </div>
+      <p id="error" class="error hidden" role="alert"></p>
+
+      <p id="stats" class="muted stats"></p>
+    </main>
+
+    <footer id="site-row" class="hidden">
+      <span id="site-name" class="site"></span>
+      <button id="block-site">Block this site</button>
+    </footer>
+
+    <script src="../lib/common.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -73,6 +73,8 @@ Store listings are coming soon. Until then you can load it from source.
 
 ## How to use
 
+A short welcome guide opens when you install. It asks for your next exam date and which sites distract you, then starts your first session. You can run it again from the bottom of the settings page.
+
 1. Click the Exam Mode icon and hit **Start focus**.
 2. Try opening a blocked site: you'll land on the blocked page with a countdown.
 3. When the session ends you get a notification and a break. Skip it or let it run.
@@ -102,6 +104,7 @@ src/
 ├── blocked/             # page shown instead of blocked sites
 ├── focus/               # full-screen Focus page
 ├── unlock/              # typing challenge to end strict mode early
+├── welcome/             # first-run setup guide
 ├── offscreen/           # Chrome-only page that plays focus sounds
 ├── lib/noise.js         # procedural noise generator (Web Audio)
 └── icons/
@@ -125,6 +128,10 @@ Focus sounds are synthesised with the Web Audio API. Chrome's service worker can
 - [ ] Allow-list mode (block everything except study sites)
 - [ ] Import/export settings
 - [ ] Translations
+
+## Publishing
+
+Everything needed for the Firefox, Edge and Chrome stores (descriptions, permission justifications, privacy answers, screenshots and promo tiles) is in [`store/`](store/LISTING.md).
 
 ## Contributing
 

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome to Exam Mode</title>
+    <link rel="icon" href="../icons/icon-32.png" />
+    <link rel="stylesheet" href="../lib/theme.css" />
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hero">
+        <img src="../icons/icon-128.png" alt="" width="64" height="64" />
+        <h1>Welcome to Exam Mode</h1>
+        <p class="muted">Three quick steps and you're ready to study without distractions.</p>
+        <ol class="steps" aria-label="Setup progress">
+          <li id="dot-1" aria-current="step"><span>1</span> Exam</li>
+          <li id="dot-2"><span>2</span> Distractions</li>
+          <li id="dot-3"><span>3</span> Start</li>
+        </ol>
+      </header>
+
+      <!-- Step 1 -->
+      <section id="step-1" class="card" aria-labelledby="h-1">
+        <h2 id="h-1" tabindex="-1">When's your next exam?</h2>
+        <p class="muted">Exam Mode will count down the days in the popup and on the Focus page.</p>
+        <form id="exam-form" class="row">
+          <label class="field">Subject
+            <input id="exam-name" type="text" placeholder="e.g. DBMS" maxlength="40" autocomplete="off" />
+          </label>
+          <label class="field">Date
+            <input id="exam-date" type="date" />
+          </label>
+          <button type="submit">Add</button>
+        </form>
+        <p id="exam-error" class="error hidden" role="alert"></p>
+        <ul id="exam-list" class="list"></ul>
+        <div class="nav">
+          <button id="skip-1" class="link" type="button">Skip for now</button>
+          <button id="next-1" class="primary" type="button">Next</button>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section id="step-2" class="card hidden" aria-labelledby="h-2">
+        <h2 id="h-2" tabindex="-1">What distracts you?</h2>
+        <p class="muted">These get blocked during focus sessions. You can change them any time in settings.</p>
+        <fieldset>
+          <legend>Block whole sites</legend>
+          <div id="site-grid" class="grid"></div>
+        </fieldset>
+        <form id="site-form" class="row">
+          <label class="field grow">Another site
+            <input id="new-site" type="text" placeholder="e.g. hotstar.com" autocomplete="off" />
+          </label>
+          <button type="submit">Add</button>
+        </form>
+        <p id="site-error" class="error hidden" role="alert"></p>
+        <fieldset>
+          <legend>Or block just the addictive parts</legend>
+          <p class="muted small">Blocks any page with this word in its address, on every site, even if the site itself isn't blocked.</p>
+          <div class="grid">
+            <label class="check"><input type="checkbox" name="kw" value="shorts" /> YouTube Shorts <code>shorts</code></label>
+            <label class="check"><input type="checkbox" name="kw" value="reels" /> Instagram/Facebook Reels <code>reels</code></label>
+          </div>
+        </fieldset>
+        <div class="nav">
+          <button id="back-2" class="link" type="button">Back</button>
+          <button id="next-2" class="primary" type="button">Next</button>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section id="step-3" class="card hidden" aria-labelledby="h-3">
+        <h2 id="h-3" tabindex="-1">You're all set 🎉</h2>
+        <div id="permission" class="banner hidden" role="alert">
+          <p><strong>One more thing:</strong> your browser needs your OK before Exam Mode can block sites.</p>
+          <button id="grant" class="primary" type="button">Allow access</button>
+        </div>
+        <p id="summary" class="summary"></p>
+        <h3>Good to know</h3>
+        <ul class="tips">
+          <li>Click the <img src="../icons/icon-16.png" alt="Exam Mode" width="16" height="16" /> icon in your toolbar to start a session. Pin it so it's always there.</li>
+          <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> starts or stops a session from anywhere.</li>
+          <li>Turn on <strong>strict mode</strong> in settings when you really need to stay put, and add a <strong>study schedule</strong> to block sites automatically.</li>
+          <li>Everything stays on your device. No account, no tracking.</li>
+        </ul>
+        <div class="nav">
+          <button id="back-3" class="link" type="button">Back</button>
+          <div class="nav-right">
+            <button id="open-settings" type="button">Open settings</button>
+            <button id="start" class="primary" type="button">Start my first session</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="../lib/common.js"></script>
+    <script src="welcome.js"></script>
+  </body>
+</html>

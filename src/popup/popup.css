@@ -99,6 +99,8 @@ body[data-phase="break"] .phase {
 }
 
 .streak {
+  display: block;
+  margin-top: 2px;
   white-space: nowrap;
   color: var(--text);
   font-weight: 600;

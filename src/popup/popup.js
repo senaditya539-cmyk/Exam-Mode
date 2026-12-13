@@ -53,12 +53,12 @@ function render() {
   const s = stats.focusSessions;
   const streak = computeStreak(history);
   $("stats").replaceChildren(
-    `Today: ${s} session${s === 1 ? "" : "s"} · ${stats.focusMinutes} min focused`
+    `Today: ${s} session${s === 1 ? "" : "s"} · ${stats.focusMinutes} min`
   );
   if (streak > 0) {
     const el = document.createElement("span");
     el.className = "streak";
-    el.textContent = ` · 🔥 ${streak}-day streak`;
+    el.textContent = `🔥 ${streak}-day streak`;
     $("stats").append(el);
   }
 

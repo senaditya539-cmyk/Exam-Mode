@@ -17,7 +17,7 @@ function showError(text) {
 
 function render() {
   if (!current) return;
-  const { state, settings, stats, blocklist } = current;
+  const { state, settings, stats, blocklist, history, scheduleActive } = current;
   document.body.dataset.phase = state.phase;
 
   const labels = { idle: "Ready to focus", focus: "Focus session", break: "Break time" };
@@ -32,12 +32,32 @@ function render() {
   $("skip-break").classList.toggle("hidden", state.phase !== "break");
   $("end-break").classList.toggle("hidden", state.phase !== "break");
 
-  const locked = settings.strictMode && state.phase === "focus";
+  const locked = isLocked(state, settings, scheduleActive);
   $("stop").disabled = locked;
   $("stop").title = locked ? "Strict mode is on" : "";
 
   const s = stats.focusSessions;
-  $("stats").textContent = `Today: ${s} session${s === 1 ? "" : "s"} · ${stats.focusMinutes} min focused`;
+  const streak = computeStreak(history);
+  $("stats").replaceChildren(
+    `Today: ${s} session${s === 1 ? "" : "s"} · ${stats.focusMinutes} min focused`
+  );
+  if (streak > 0) {
+    const el = document.createElement("span");
+    el.className = "streak";
+    el.textContent = ` · 🔥 ${streak}-day streak`;
+    $("stats").append(el);
+  }
+
+  const exam = nextExam(settings.exams);
+  $("exam").classList.toggle("hidden", !exam);
+  if (exam) {
+    $("exam").textContent = `📅 ${describeExam(exam)}`;
+    $("exam").classList.toggle("soon", exam.days <= 3);
+  }
+
+  const slot = scheduleActive ? activeSchedule(settings.schedules) : null;
+  $("schedule-note").classList.toggle("hidden", !slot);
+  if (slot) $("schedule-note").textContent = `📚 Scheduled block on until ${slot.end}`;
 
   if (currentDomain) {
     const blocked = blocklist.some((d) => hostMatches(currentDomain, d));

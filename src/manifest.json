@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Exam Mode",
   "short_name": "Exam Mode",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pomodoro focus timer + site blocker for students. Free, open-source, no tracking.",
   "homepage_url": "https://github.com/senaditya539-cmyk/Exam-Mode",
   "icons": {

@@ -17,9 +17,51 @@
       </header>
 
       <div id="strict-note" class="note hidden" role="status">
-        🔒 Strict mode is on and a focus session is running. Removing sites and changing the
-        timer are locked until it ends.
+        🔒 Strict mode is on and a focus session or scheduled block is running. Removing sites,
+        schedules and changing the timer are locked until it ends.
       </div>
+
+      <section>
+        <h2>This week</h2>
+        <p id="streak-line" class="muted"></p>
+        <div id="week-chart" class="week-chart" role="img"></div>
+      </section>
+
+      <section>
+        <h2>Exams</h2>
+        <p class="muted">Add your exam dates and Exam Mode shows a countdown in the popup and on the blocked page.</p>
+        <form id="exam-form" class="add-row">
+          <input id="exam-name" type="text" placeholder="e.g. DBMS" aria-label="Exam name" maxlength="40" autocomplete="off" />
+          <input id="exam-date" type="date" aria-label="Exam date" />
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <p id="exam-error" class="error hidden" role="alert"></p>
+        <ul id="exam-list" class="blocklist"></ul>
+      </section>
+
+      <section>
+        <h2>Study schedule</h2>
+        <p class="muted">Sites are blocked automatically during these times, even if you forget to start a session.</p>
+        <form id="schedule-form">
+          <fieldset class="days">
+            <legend class="muted">Days</legend>
+            <label><input type="checkbox" value="1" checked />Mon</label>
+            <label><input type="checkbox" value="2" checked />Tue</label>
+            <label><input type="checkbox" value="3" checked />Wed</label>
+            <label><input type="checkbox" value="4" checked />Thu</label>
+            <label><input type="checkbox" value="5" checked />Fri</label>
+            <label><input type="checkbox" value="6" />Sat</label>
+            <label><input type="checkbox" value="0" />Sun</label>
+          </fieldset>
+          <div class="add-row">
+            <label class="time">From <input id="schedule-start" type="time" value="18:00" /></label>
+            <label class="time">To <input id="schedule-end" type="time" value="21:00" /></label>
+            <button class="primary" type="submit">Add</button>
+          </div>
+        </form>
+        <p id="schedule-error" class="error hidden" role="alert"></p>
+        <ul id="schedule-list" class="blocklist"></ul>
+      </section>
 
       <section>
         <h2>Timer</h2>

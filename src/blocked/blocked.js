@@ -7,17 +7,24 @@ const LINES = [
 ];
 
 const countdown = document.getElementById("countdown");
+const examLine = document.getElementById("exam");
 document.getElementById("line").textContent = LINES[Math.floor(Math.random() * LINES.length)];
 
 async function tick() {
-  const { state } = await loadAll();
+  const { state, settings, scheduleActive } = await loadAll();
+  const slot = scheduleActive ? activeSchedule(settings.schedules) : null;
   if (state.phase === "focus" && state.endsAt) {
     countdown.textContent = `Focus session ends in ${formatTime(state.endsAt - Date.now())}`;
+  } else if (slot) {
+    countdown.textContent = `Scheduled study time until ${slot.end}`;
   } else if (state.phase === "break" && state.endsAt) {
     countdown.textContent = `Break ends in ${formatTime(state.endsAt - Date.now())}`;
   } else {
     countdown.textContent = "Session finished. You can go back to this site now.";
   }
+  const exam = nextExam(settings.exams);
+  examLine.classList.toggle("hidden", !exam);
+  if (exam) examLine.textContent = `📅 ${describeExam(exam)}`;
 }
 
 document.getElementById("close-tab").addEventListener("click", async () => {

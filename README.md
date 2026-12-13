@@ -65,7 +65,7 @@ Store listings are coming soon. Until then you can load it from source.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and select the `src` folder.
 
-**Firefox (121+)**
+**Firefox (140+)**
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…** and pick `src/manifest.json`.

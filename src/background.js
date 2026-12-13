@@ -304,6 +304,38 @@ async function reconcile() {
   await updateBadge();
 }
 
+// ---------- Focus page & shortcuts ----------
+
+async function openFocusPage() {
+  const url = api.runtime.getURL("focus/focus.html");
+  let existing = null;
+  if (api.runtime.getContexts) {
+    // Chromium: tab URLs of our own pages aren't visible without the "tabs" permission, but contexts are.
+    const [ctx] = await api.runtime.getContexts({ contextTypes: ["TAB"], documentUrls: [url] });
+    if (ctx && ctx.tabId >= 0) existing = { id: ctx.tabId, windowId: ctx.windowId };
+  } else {
+    const tabs = await api.tabs.query({});
+    existing = tabs.find((t) => t.url === url) || null;
+  }
+  if (existing) {
+    await api.tabs.update(existing.id, { active: true });
+    await api.windows.update(existing.windowId, { focused: true });
+  } else {
+    await api.tabs.create({ url });
+  }
+  return { ok: true };
+}
+
+async function toggleFocusFromShortcut() {
+  const { state } = await loadAll();
+  if (state.phase === "focus") {
+    const res = await stopSession();
+    if (res && res.error) await notify("Strict mode is on 🔒", res.error);
+  } else {
+    await startFocus();
+  }
+}
+
 // ---------- Event wiring ----------
 
 api.runtime.onInstalled.addListener(async ({ reason }) => {
@@ -340,6 +372,12 @@ api.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.url) checkTabUrl(tabId, changeInfo.url);
 });
 
+api.commands.onCommand.addListener(async (command) => {
+  if (command === "toggle-focus") await toggleFocusFromShortcut();
+  else if (command === "toggle-sound") await setSound(!(await loadAll()).soundPlaying);
+  else if (command === "open-focus-page") await openFocusPage();
+});
+
 api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const handlers = {
     start: () => startFocus(),
@@ -349,6 +387,7 @@ api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     unlock: () => unlockStrict(),
     soundPlay: () => setSound(true),
     soundStop: () => setSound(false),
+    openFocusPage: () => openFocusPage(),
   };
   if (message && message.target === "offscreen") return false; // meant for the audio page
   const handler = handlers[message && message.type];

@@ -20,15 +20,17 @@ header a {
   text-decoration: none;
   font-size: 18px;
   color: var(--muted);
+  padding: 0 4px;
 }
 
-main {
+.center {
   padding: 18px 14px 10px;
   text-align: center;
 }
 
 .phase {
   margin: 0;
+  line-height: 1.45;
   font-weight: 600;
   color: var(--muted);
   text-transform: uppercase;
@@ -37,7 +39,7 @@ main {
 }
 
 body[data-phase="focus"] .phase {
-  color: var(--primary);
+  color: var(--accent-text);
 }
 
 body[data-phase="break"] .phase {
@@ -92,7 +94,7 @@ body[data-phase="break"] .phase {
 .schedule-note {
   margin: 12px 0 0;
   font-size: 12px;
-  color: var(--primary);
+  color: var(--accent-text);
   font-weight: 600;
 }
 

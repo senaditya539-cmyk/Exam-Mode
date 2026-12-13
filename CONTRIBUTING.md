@@ -21,6 +21,7 @@ Thanks for helping out! 🎉
 - Use the `api` global from `lib/common.js` instead of `chrome` or `browser` directly. That keeps code cross-browser.
 - No tracking, analytics, or remote code. Exam Mode must keep working fully offline.
 - Keep UI text short and friendly.
+- Keep it accessible: every control needs a visible label or `aria-label`, text must meet WCAG AA contrast in both light and dark mode (use `--accent-text` for coloured text, not `--primary`), and nothing should update a live region every second.
 
 ## Reporting bugs
 

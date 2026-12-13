@@ -36,5 +36,10 @@ document.getElementById("close-tab").addEventListener("click", async () => {
   }
 });
 
+document.getElementById("open-focus").addEventListener("click", () => {
+  // Replace this tab with the Focus page.
+  location.href = api.runtime.getURL("focus/focus.html");
+});
+
 tick();
 setInterval(tick, 1000);

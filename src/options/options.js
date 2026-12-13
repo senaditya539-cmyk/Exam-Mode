@@ -102,8 +102,9 @@ function renderSchedules(schedules) {
   schedules.forEach((s, index) => {
     const toggle = button(s.enabled ? "On" : "Off", () => toggleSchedule(index), {
       disabled: locked && s.enabled,
-      aria: `${s.enabled ? "Turn off" : "Turn on"} ${describeSchedule(s)}`,
+      aria: `${s.enabled ? "On" : "Off"}: ${describeSchedule(s)}`,
     });
+    toggle.setAttribute("aria-pressed", String(Boolean(s.enabled)));
     const remove = button("Remove", () => removeSchedule(index), {
       disabled: locked,
       aria: `Remove ${describeSchedule(s)}`,
@@ -302,5 +303,47 @@ $("schedule-form").addEventListener("submit", (e) => {
   addSchedule();
 });
 
+// ---------- Keyboard shortcuts ----------
+
+const SHORTCUT_NAMES = {
+  _execute_action: "Open the popup",
+  "toggle-focus": "Start / stop focus",
+  "toggle-sound": "Sound on / off",
+  "open-focus-page": "Open Focus page",
+};
+
+async function renderShortcuts() {
+  let commands = [];
+  try {
+    commands = await api.commands.getAll();
+  } catch {
+    return;
+  }
+  const list = $("shortcut-list");
+  list.replaceChildren();
+  for (const c of commands) {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = SHORTCUT_NAMES[c.name] || c.description || c.name;
+    const key = document.createElement(c.shortcut ? "kbd" : "span");
+    key.textContent = c.shortcut || "Not set";
+    if (!c.shortcut) key.className = "muted";
+    li.append(name, key);
+    list.append(li);
+  }
+  const isFirefox = typeof browser !== "undefined" && navigator.userAgent.includes("Firefox");
+  if (isFirefox) {
+    $("shortcut-help").textContent = "To change them, open about:addons, click the gear icon, then Manage Extension Shortcuts.";
+  } else {
+    $("change-shortcuts").classList.remove("hidden");
+  }
+}
+
+$("change-shortcuts").addEventListener("click", () => {
+  const page = navigator.userAgent.includes("Edg/") ? "edge://extensions/shortcuts" : "chrome://extensions/shortcuts";
+  api.tabs.create({ url: page });
+});
+
 api.storage.onChanged.addListener(render);
 render();
+renderShortcuts();

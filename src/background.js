@@ -345,7 +345,7 @@ api.runtime.onInstalled.addListener(async ({ reason }) => {
       blocklist: [...DEFAULT_BLOCKLIST],
       state: { ...IDLE_STATE },
     });
-    api.runtime.openOptionsPage();
+    api.tabs.create({ url: api.runtime.getURL("welcome/welcome.html") });
   }
   await reconcile();
 });

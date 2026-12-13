@@ -33,11 +33,16 @@ Most focus tools are locked to one browser, hide basic blocking behind a paywall
 - 🔓 **Unlock challenge**: in strict mode, the only way out early is to type a paragraph word for word (no pasting). It's enough friction to stop autopilot
 - 🎧 **Focus sounds**: white, pink, brown and grey noise with a volume slider, optionally playing automatically during focus sessions. The audio is generated on your device, so there are no downloads and it works offline
 - ➕ **One-click block**: block the site you're on straight from the popup
+- 🖥️ **Focus page**: a full-screen page showing your timer, whether Exam Mode is on, your exam countdown, today's progress and sound controls. Open it from the popup (⤢) or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>, and pin it if you like
+- ⌨️ **Keyboard shortcuts** (changeable): <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> start/stop focus, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> sound on/off, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> Focus page, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> popup
+- ♿ **Accessible**: passes automated WCAG 2.2 AA checks (axe-core) in light and dark mode, fully usable by keyboard, screen-reader friendly, respects reduced motion
 - 🔔 **Notifications** when a session or break ends
 - 🌙 **Light and dark mode** that follows your system
 - 🛡️ **Private by design**: no accounts, no analytics, no network requests. Data lives in your browser's local storage
 
 ## Screenshots
+
+![Focus page](docs/focus-page.png)
 
 | Popup | Blocked page |
 | --- | --- |
@@ -95,6 +100,7 @@ src/
 ├── popup/               # toolbar popup
 ├── options/             # settings page
 ├── blocked/             # page shown instead of blocked sites
+├── focus/               # full-screen Focus page
 ├── unlock/              # typing challenge to end strict mode early
 ├── offscreen/           # Chrome-only page that plays focus sounds
 ├── lib/noise.js         # procedural noise generator (Web Audio)

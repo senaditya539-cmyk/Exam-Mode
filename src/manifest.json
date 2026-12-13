@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Exam Mode",
   "short_name": "Exam Mode",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Pomodoro focus timer + site blocker for students. Free, open-source, no tracking.",
   "homepage_url": "https://github.com/senaditya539-cmyk/Exam-Mode",
   "icons": {
@@ -22,6 +22,24 @@
   "background": {
     "service_worker": "background.js",
     "scripts": ["lib/common.js", "lib/noise.js", "background.js"]
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Open the Exam Mode popup"
+    },
+    "toggle-focus": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Start or stop a focus session"
+    },
+    "toggle-sound": {
+      "suggested_key": { "default": "Alt+Shift+M" },
+      "description": "Play or pause focus sounds"
+    },
+    "open-focus-page": {
+      "suggested_key": { "default": "Alt+Shift+O" },
+      "description": "Open the Focus page"
+    }
   },
   "options_ui": {
     "page": "options/options.html",

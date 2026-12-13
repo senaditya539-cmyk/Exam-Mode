@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 
 let current = null;
+let lastAnnounced = null;
 let currentDomain = null;
 
 async function send(type) {
@@ -22,6 +23,11 @@ function render() {
 
   const labels = { idle: "Ready to focus", focus: "Focus session", break: "Break time" };
   $("phase-label").textContent = labels[state.phase] || "";
+  // Announce phase changes once, instead of making the ticking timer a live region.
+  if (lastAnnounced !== null && lastAnnounced !== state.phase) {
+    $("announce").textContent = `${labels[state.phase]}. ${formatTime(state.phase === "idle" ? 0 : state.endsAt - Date.now())} remaining.`;
+  }
+  lastAnnounced = state.phase;
 
   const remaining =
     state.phase === "idle" ? settings.focusMinutes * 60000 : state.endsAt - Date.now();
@@ -42,6 +48,7 @@ function render() {
   $("sound-toggle").textContent = soundPlaying ? "❚❚" : "▶";
   $("sound-toggle").classList.toggle("playing", soundPlaying);
   $("sound-toggle").setAttribute("aria-label", soundPlaying ? "Pause sound" : "Play sound");
+  $("sound-toggle").setAttribute("aria-pressed", String(soundPlaying));
 
   const s = stats.focusSessions;
   const streak = computeStreak(history);
@@ -132,6 +139,12 @@ $("sound-volume").addEventListener("input", () => {
 $("unlock-link").addEventListener("click", (e) => {
   e.preventDefault();
   api.tabs.create({ url: api.runtime.getURL("unlock/unlock.html") });
+  window.close();
+});
+
+$("open-focus").addEventListener("click", async (e) => {
+  e.preventDefault();
+  await api.runtime.sendMessage({ type: "openFocusPage" });
   window.close();
 });
 

@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
-    <div class="container">
+    <main class="container">
       <header>
         <img src="../icons/icon-48.png" alt="" width="36" height="36" />
         <div>
@@ -151,11 +151,20 @@
         <ul id="keyword-list" class="blocklist"></ul>
       </section>
 
+      <section aria-labelledby="shortcuts-heading">
+        <h2 id="shortcuts-heading">Keyboard shortcuts</h2>
+        <p class="muted">These work anywhere in the browser.</p>
+        <ul id="shortcut-list" class="blocklist"></ul>
+        <p class="muted" id="shortcut-help"></p>
+        <button id="change-shortcuts" type="button" class="hidden">Change shortcuts</button>
+        <p class="muted">On the Focus page: <kbd>Space</kbd> start / stop · <kbd>S</kbd> sound · <kbd>,</kbd> settings</p>
+      </section>
+
       <footer class="muted">
         Exam Mode is free and open-source ·
         <a href="https://github.com/senaditya539-cmyk/Exam-Mode" target="_blank" rel="noopener">GitHub</a>
       </footer>
-    </div>
+    </main>
 
     <script src="../lib/common.js"></script>
     <script src="options.js"></script>

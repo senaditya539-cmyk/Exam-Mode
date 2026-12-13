@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Focus — Exam Mode</title>
+    <link rel="icon" href="../icons/icon-32.png" />
+    <link rel="stylesheet" href="../lib/theme.css" />
+    <link rel="stylesheet" href="focus.css" />
+  </head>
+  <body data-phase="idle">
+    <header class="top">
+      <div class="brand">
+        <img src="../icons/icon-32.png" alt="" width="24" height="24" />
+        <span>Exam Mode</span>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <a id="open-options" href="../options/options.html" class="settings-link">Settings</a>
+    </header>
+
+    <main>
+      <p id="clock" class="clock"></p>
+      <p id="greeting" class="greeting muted"></p>
+
+      <section class="session" aria-labelledby="phase-label">
+        <h1 id="phase-label" class="phase">Ready to focus</h1>
+        <p id="timer" class="timer" role="timer" aria-describedby="phase-label">25:00</p>
+        <p id="announce" class="sr-only" aria-live="polite"></p>
+        <div class="actions">
+          <button id="start" class="primary">Start focus</button>
+          <button id="stop" class="hidden">Stop</button>
+          <button id="skip-break" class="primary hidden">Skip break</button>
+          <button id="end-break" class="hidden">End break</button>
+        </div>
+        <p id="error" class="error hidden" role="alert"></p>
+        <a id="unlock-link" href="../unlock/unlock.html" class="unlock-link hidden">🔓 Take the unlock challenge to end early</a>
+      </section>
+
+      <div class="cards">
+        <section class="card" aria-labelledby="exam-heading">
+          <h2 id="exam-heading">Next exam</h2>
+          <p id="exam" class="big"></p>
+          <p id="exam-sub" class="muted"></p>
+        </section>
+        <section class="card" aria-labelledby="today-heading">
+          <h2 id="today-heading">Today</h2>
+          <p id="today" class="big"></p>
+          <p id="streak" class="muted"></p>
+        </section>
+        <section class="card" aria-labelledby="sound-heading">
+          <h2 id="sound-heading">Focus sound</h2>
+          <div class="sound">
+            <button id="sound-toggle" class="sound-toggle" aria-label="Play sound" aria-pressed="false">▶</button>
+            <select id="sound-type" aria-label="Sound type">
+              <option value="white">White noise</option>
+              <option value="pink">Pink noise</option>
+              <option value="brown">Brown noise</option>
+              <option value="grey">Grey noise</option>
+            </select>
+          </div>
+          <input id="sound-volume" type="range" min="0" max="100" step="1" aria-label="Volume" />
+        </section>
+      </div>
+    </main>
+
+    <footer class="keys muted">
+      <span><kbd>Space</kbd> start / stop</span>
+      <span><kbd>S</kbd> sound on / off</span>
+      <span><kbd>,</kbd> settings</span>
+    </footer>
+
+    <script src="../lib/common.js"></script>
+    <script src="focus.js"></script>
+  </body>
+</html>

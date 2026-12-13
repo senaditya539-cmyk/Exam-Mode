@@ -10,9 +10,11 @@
     <header>
       <img src="../icons/icon-32.png" alt="" width="20" height="20" />
       <h1>Exam Mode</h1>
+      <a id="open-focus" href="#" title="Open Focus page" aria-label="Open Focus page">⤢</a>
       <a id="open-options" href="#" title="Settings" aria-label="Settings">⚙︎</a>
     </header>
 
+    <main>
     <div id="permission-banner" class="banner hidden" role="alert">
       <p>Exam Mode needs access to websites to block distractions.</p>
       <button id="grant-permission" class="primary">Allow access</button>
@@ -20,9 +22,10 @@
 
     <p id="exam" class="exam hidden"></p>
 
-    <main>
-      <p id="phase-label" class="phase">Ready to focus</p>
-      <p id="timer" class="timer" aria-live="polite">25:00</p>
+    <div class="center">
+      <h2 id="phase-label" class="phase">Ready to focus</h2>
+      <p id="timer" class="timer" role="timer" aria-describedby="phase-label">25:00</p>
+      <p id="announce" class="sr-only" aria-live="polite"></p>
 
       <div class="actions">
         <button id="start" class="primary">Start focus</button>
@@ -35,10 +38,11 @@
 
       <p id="schedule-note" class="schedule-note hidden"></p>
       <p id="stats" class="muted stats"></p>
+    </div>
     </main>
 
     <section class="sound" aria-label="Focus sounds">
-      <button id="sound-toggle" class="sound-toggle" aria-label="Play sound">▶</button>
+      <button id="sound-toggle" class="sound-toggle" aria-label="Play sound" aria-pressed="false">▶</button>
       <select id="sound-type" aria-label="Sound type">
         <option value="white">White noise</option>
         <option value="pink">Pink noise</option>

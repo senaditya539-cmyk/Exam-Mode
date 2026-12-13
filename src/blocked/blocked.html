@@ -13,10 +13,13 @@
       <img src="../icons/icon-128.png" alt="" width="72" height="72" />
       <h1>Back to studying 📚</h1>
       <p class="muted">This site is blocked while Exam Mode is on.</p>
-      <p id="countdown" class="countdown" aria-live="polite"></p>
+      <p id="countdown" class="countdown" role="timer"></p>
       <p id="exam" class="exam hidden"></p>
       <blockquote id="line"></blockquote>
-      <button id="close-tab" class="primary">Close this tab</button>
+      <div class="buttons">
+        <button id="close-tab" class="primary">Close this tab</button>
+        <button id="open-focus">Open Focus page</button>
+      </div>
     </main>
     <script src="../lib/common.js"></script>
     <script src="blocked.js"></script>

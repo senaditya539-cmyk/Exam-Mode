@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Exam Mode — Settings</title>
+    <link rel="stylesheet" href="../lib/theme.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <img src="../icons/icon-48.png" alt="" width="36" height="36" />
+        <div>
+          <h1>Exam Mode</h1>
+          <p class="muted">Focus timer + site blocker. Everything stays on your device.</p>
+        </div>
+      </header>
+
+      <div id="strict-note" class="note hidden" role="status">
+        🔒 Strict mode is on and a focus session is running. Removing sites and changing the
+        timer are locked until it ends.
+      </div>
+
+      <section>
+        <h2>Timer</h2>
+        <div class="grid">
+          <label>Focus (minutes)
+            <input id="focusMinutes" type="number" min="1" max="180" />
+          </label>
+          <label>Short break (minutes)
+            <input id="breakMinutes" type="number" min="1" max="60" />
+          </label>
+          <label>Long break (minutes)
+            <input id="longBreakMinutes" type="number" min="1" max="90" />
+          </label>
+          <label>Sessions before long break
+            <input id="sessionsBeforeLongBreak" type="number" min="2" max="12" />
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Behaviour</h2>
+        <label class="toggle">
+          <input id="blockDuringBreaks" type="checkbox" />
+          <span>Keep blocking sites during breaks</span>
+        </label>
+        <label class="toggle">
+          <input id="strictMode" type="checkbox" />
+          <span>Strict mode: can't stop a focus session or unblock sites until it ends</span>
+        </label>
+        <label class="toggle">
+          <input id="notifications" type="checkbox" />
+          <span>Show a notification when a session or break ends</span>
+        </label>
+        <p id="saved" class="muted saved" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <h2>Blocked sites</h2>
+        <p class="muted">Subdomains are blocked too (blocking <code>reddit.com</code> also blocks <code>old.reddit.com</code>).</p>
+        <form id="add-form" class="add-row">
+          <input id="new-site" type="text" placeholder="e.g. youtube.com" aria-label="Site to block" autocomplete="off" />
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <p id="add-error" class="error hidden" role="alert"></p>
+        <ul id="blocklist" class="blocklist"></ul>
+        <p id="empty" class="muted hidden">No sites blocked yet.</p>
+      </section>
+
+      <footer class="muted">
+        Exam Mode is free and open-source ·
+        <a href="https://github.com/senaditya539-cmyk/Exam-Mode" target="_blank" rel="noopener">GitHub</a>
+      </footer>
+    </div>
+
+    <script src="../lib/common.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

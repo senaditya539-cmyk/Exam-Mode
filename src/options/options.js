@@ -1,7 +1,9 @@
 const $ = (id) => document.getElementById(id);
 
 const NUMBER_FIELDS = ["focusMinutes", "breakMinutes", "longBreakMinutes", "sessionsBeforeLongBreak"];
-const TOGGLE_FIELDS = ["blockDuringBreaks", "strictMode", "notifications"];
+const TOGGLE_FIELDS = ["blockDuringBreaks", "strictMode", "notifications", "unlockChallenge", "soundAutoplay"];
+// Turning these off mid-lock would loosen nothing, but turning them on/off could be used to escape, so lock them.
+const LOCKED_TOGGLES = ["strictMode", "unlockChallenge"];
 
 let locked = false;
 let savedTimer;
@@ -111,7 +113,7 @@ function renderSchedules(schedules) {
 }
 
 async function render() {
-  const { settings, blocklist, state, history, scheduleActive } = await loadAll();
+  const { settings, blocklist, keywords, state, history, scheduleActive, soundPlaying } = await loadAll();
   locked = isLocked(state, settings, scheduleActive);
   $("strict-note").classList.toggle("hidden", !locked);
 
@@ -121,9 +123,15 @@ async function render() {
   }
   for (const key of TOGGLE_FIELDS) {
     $(key).checked = Boolean(settings[key]);
-    // Strict mode itself can't be switched off mid-session.
-    $(key).disabled = locked && key === "strictMode";
+    $(key).disabled = locked && LOCKED_TOGGLES.includes(key);
   }
+  $("strict-unlock").classList.toggle("hidden", !(locked && settings.unlockChallenge));
+
+  if (document.activeElement !== $("soundType")) $("soundType").value = settings.soundType;
+  if (document.activeElement !== $("soundVolume")) $("soundVolume").value = settings.soundVolume;
+  $("sound-preview").textContent = soundPlaying ? "❚❚ Stop" : "▶ Preview";
+
+  renderKeywords(keywords);
 
   renderWeek(history);
   renderExams(settings.exams);
@@ -135,6 +143,19 @@ async function render() {
     list.append(listItem(domain, "", [button("Remove", () => removeSite(domain), { disabled: locked, aria: `Remove ${domain}` })]));
   }
   $("empty").classList.toggle("hidden", blocklist.length > 0);
+}
+
+function renderKeywords(keywords) {
+  const list = $("keyword-list");
+  list.replaceChildren();
+  for (const kw of keywords) {
+    list.append(listItem(kw, "", [button("Remove", () => removeKeyword(kw), { disabled: locked, aria: `Remove ${kw}` })]));
+  }
+  const chips = $("keyword-suggestions");
+  chips.replaceChildren();
+  for (const kw of SUGGESTED_KEYWORDS.filter((k) => !keywords.includes(k))) {
+    chips.append(button(`+ ${kw}`, () => addKeyword(kw), { aria: `Add keyword ${kw}` }));
+  }
 }
 
 // ---------- Saving ----------
@@ -178,6 +199,28 @@ async function removeSite(domain) {
   if (locked) return;
   const { blocklist } = await loadAll();
   await api.storage.local.set({ blocklist: blocklist.filter((d) => d !== domain) });
+}
+
+async function addKeyword(raw) {
+  const kw = normalizeKeyword(raw);
+  if (!kw) {
+    showError("keyword-error", "Use 2–40 letters, numbers, dots or dashes, with no spaces. For example: shorts");
+    return false;
+  }
+  const { keywords } = await loadAll();
+  if (keywords.length >= MAX_KEYWORDS && !keywords.includes(kw)) {
+    showError("keyword-error", `You can block up to ${MAX_KEYWORDS} keywords.`);
+    return false;
+  }
+  showError("keyword-error", "");
+  if (!keywords.includes(kw)) await api.storage.local.set({ keywords: [...keywords, kw] });
+  return true;
+}
+
+async function removeKeyword(kw) {
+  if (locked) return;
+  const { keywords } = await loadAll();
+  await api.storage.local.set({ keywords: keywords.filter((k) => k !== kw) });
 }
 
 async function addExam() {
@@ -229,6 +272,24 @@ for (const key of TOGGLE_FIELDS) $(key).addEventListener("change", saveSettings)
 $("add-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (await addSite($("new-site").value)) $("new-site").value = "";
+});
+
+$("keyword-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (await addKeyword($("new-keyword").value)) $("new-keyword").value = "";
+});
+
+$("soundType").addEventListener("change", () => updateSettings(() => ({ soundType: $("soundType").value })));
+
+let volumeTimer;
+$("soundVolume").addEventListener("input", () => {
+  clearTimeout(volumeTimer);
+  volumeTimer = setTimeout(() => updateSettings(() => ({ soundVolume: Number($("soundVolume").value) })), 60);
+});
+
+$("sound-preview").addEventListener("click", async () => {
+  const { soundPlaying } = await loadAll();
+  await api.runtime.sendMessage({ type: soundPlaying ? "soundStop" : "soundPlay" });
 });
 
 $("exam-form").addEventListener("submit", (e) => {

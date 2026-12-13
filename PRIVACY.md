@@ -16,6 +16,7 @@ Exam Mode does not collect, store, sell, or transmit any personal data.
 | `alarms` | End focus sessions and breaks on time, even when the browser is idle |
 | `notifications` | Tell you when a session or break ends (can be turned off) |
 | `declarativeNetRequest` | Redirect blocked sites to the "back to studying" page |
+| `offscreen` (Chrome/Edge only) | Play focus sounds in the background. The audio is generated locally; nothing is downloaded |
 | Access to all sites | Needed to redirect blocked sites and to close distracting tabs that are already open when a session starts. Page contents are never read. |
 
 **Removing your data:** uninstalling the extension deletes everything it stored.

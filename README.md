@@ -28,7 +28,10 @@ Most focus tools are locked to one browser, hide basic blocking behind a paywall
 - 📅 **Exam countdown**: add your exam dates and see "DBMS in 3 days" in the popup and on the blocked page
 - 🗓️ **Study schedule**: block sites automatically at set times (for example, weekdays 6–9 PM), even if you forget to start a session. Overnight windows work too
 - 🔥 **Streaks and weekly stats**: a daily streak in the popup and a 7-day focus chart in settings
+- 🔤 **Keyword blocking**: block any page whose address contains a word, like `shorts` or `reels`. This catches YouTube Shorts even when you click into one from the home page
 - 🔒 **Strict mode**: no stopping a session early and no unblocking sites or removing schedules until it ends
+- 🔓 **Unlock challenge**: in strict mode, the only way out early is to type a paragraph word for word (no pasting). It's enough friction to stop autopilot
+- 🎧 **Focus sounds**: white, pink, brown and grey noise with a volume slider, optionally playing automatically during focus sessions. The audio is generated on your device, so there are no downloads and it works offline
 - ➕ **One-click block**: block the site you're on straight from the popup
 - 🔔 **Notifications** when a session or break ends
 - 🌙 **Light and dark mode** that follows your system
@@ -92,11 +95,16 @@ src/
 ├── popup/               # toolbar popup
 ├── options/             # settings page
 ├── blocked/             # page shown instead of blocked sites
+├── unlock/              # typing challenge to end strict mode early
+├── offscreen/           # Chrome-only page that plays focus sounds
+├── lib/noise.js         # procedural noise generator (Web Audio)
 └── icons/
 test/                    # Node tests (node:test)
 ```
 
-Blocking uses the `declarativeNetRequest` API: when a focus session starts, one dynamic rule redirects blocked domains to `blocked/blocked.html`. When the session ends, the rule is removed. Timer state is kept in `storage.local` and driven by `alarms`, so it survives the service worker going to sleep and browser restarts.
+Blocking uses the `declarativeNetRequest` API: while blocking is on, dynamic rules redirect blocked domains (and URLs matching blocked keywords) to `blocked/blocked.html`. A `tabs.onUpdated` listener also catches in-page navigations (like opening a YouTube Short), which network rules can't see.
+
+Focus sounds are synthesised with the Web Audio API. Chrome's service worker can't play audio, so on Chrome and Edge the sound runs in an [offscreen document](https://developer.chrome.com/docs/extensions/reference/api/offscreen). Firefox's background page plays it directly. Timer state is kept in `storage.local` and driven by `alarms`, so it survives the service worker going to sleep and browser restarts.
 
 ## Roadmap
 
@@ -104,8 +112,10 @@ Blocking uses the `declarativeNetRequest` API: when a focus session starts, one 
 - [x] Scheduled study sessions (for example, weekdays 6–9 PM)
 - [x] Weekly focus history and streaks
 - [x] Exam countdown
-- [ ] Keyword blocking (for example, any URL containing "shorts" or "reels")
-- [ ] Unlock challenge for ending strict sessions early
+- [x] Keyword blocking (for example, any URL containing "shorts" or "reels")
+- [x] Unlock challenge for ending strict sessions early
+- [x] Focus sounds (white, pink, brown, grey noise)
+- [ ] Nature sounds (rain, café, forest)
 - [ ] Allow-list mode (block everything except study sites)
 - [ ] Import/export settings
 - [ ] Translations

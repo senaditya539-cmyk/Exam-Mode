@@ -31,10 +31,22 @@
         <button id="end-break" class="hidden">End</button>
       </div>
       <p id="error" class="error hidden" role="alert"></p>
+      <a id="unlock-link" href="#" class="unlock-link hidden">🔓 Take the unlock challenge to end early</a>
 
       <p id="schedule-note" class="schedule-note hidden"></p>
       <p id="stats" class="muted stats"></p>
     </main>
+
+    <section class="sound" aria-label="Focus sounds">
+      <button id="sound-toggle" class="sound-toggle" aria-label="Play sound">▶</button>
+      <select id="sound-type" aria-label="Sound type">
+        <option value="white">White noise</option>
+        <option value="pink">Pink noise</option>
+        <option value="brown">Brown noise</option>
+        <option value="grey">Grey noise</option>
+      </select>
+      <input id="sound-volume" type="range" min="0" max="100" step="1" aria-label="Volume" />
+    </section>
 
     <footer id="site-row" class="hidden">
       <span id="site-name" class="site"></span>

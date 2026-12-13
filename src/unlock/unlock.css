@@ -1,0 +1,107 @@
+body {
+  min-height: 100vh;
+  background: var(--surface);
+}
+
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.target {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: 16px;
+  line-height: 1.6;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.target .done {
+  color: var(--break);
+}
+
+.target .error {
+  background: var(--danger);
+  color: #fff;
+  border-radius: 3px;
+}
+
+.target .cursor {
+  border-bottom: 2px solid var(--primary);
+}
+
+textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  resize: vertical;
+}
+
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.progress {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+#bar {
+  height: 100%;
+  width: 0;
+  background: var(--primary);
+  transition: width 0.15s;
+}
+
+.hint {
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--danger);
+  margin: 8px 0 0;
+}
+
+.actions {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

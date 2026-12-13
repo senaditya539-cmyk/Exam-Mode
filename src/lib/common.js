@@ -14,7 +14,21 @@ const DEFAULT_SETTINGS = Object.freeze({
   notifications: true,
   exams: [], // [{ name: "Maths", date: "2026-12-20" }]
   schedules: [], // [{ days: [1,2,3,4,5], start: "18:00", end: "21:00", enabled: true }]
+  unlockChallenge: true, // in strict mode, allow ending early by typing a paragraph
+  soundType: "brown", // white | pink | brown | grey
+  soundVolume: 40, // 0-100
+  soundAutoplay: false, // play during focus sessions
 });
+
+const SOUND_TYPES = Object.freeze({
+  white: "White noise",
+  pink: "Pink noise",
+  brown: "Brown noise",
+  grey: "Grey noise",
+});
+
+const SUGGESTED_KEYWORDS = Object.freeze(["shorts", "reels", "memes", "trending"]);
+const MAX_KEYWORDS = 30;
 
 const DEFAULT_BLOCKLIST = Object.freeze([
   "youtube.com",
@@ -51,6 +65,42 @@ function normalizeDomain(input) {
   if (!/^([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(value)) return null;
   if (value.split(".").some((label) => label.startsWith("-") || label.endsWith("-"))) return null;
   return value;
+}
+
+/** Clean a keyword typed by the user. Returns null if unusable. */
+function normalizeKeyword(input) {
+  if (typeof input !== "string") return null;
+  const value = input.trim().toLowerCase();
+  if (value.length < 2 || value.length > 40) return null;
+  if (!/^[a-z0-9._~-]+$/.test(value)) return null; // characters that appear in URLs
+  return value;
+}
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** A single regex (RE2-compatible) matching any keyword, or null for none. */
+function keywordRegex(keywords) {
+  const clean = (keywords || []).map(normalizeKeyword).filter(Boolean);
+  return clean.length ? clean.map(escapeRegex).join("|") : null;
+}
+
+/** Should this URL be blocked by the domain list or keyword list? */
+function urlIsBlocked(url, blocklist, keywords) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (!/^https?:$/.test(parsed.protocol)) return false;
+  if ((blocklist || []).some((domain) => hostMatches(parsed.hostname, domain))) return true;
+  const href = parsed.href.toLowerCase();
+  return (keywords || []).some((k) => {
+    const kw = normalizeKeyword(k);
+    return kw && href.includes(kw);
+  });
 }
 
 /** True if `hostname` is `domain` or one of its subdomains. */
@@ -221,10 +271,46 @@ function lastDays(history, n = 7, now = new Date()) {
   return out;
 }
 
+// ---------- Unlock challenge ----------
+
+const UNLOCK_PARAGRAPHS = Object.freeze([
+  "I am choosing to stop my study session early. I know that the feeling of wanting a break is normal, and that it usually passes in a few minutes. I am typing this slowly and on purpose, so that I make this choice with a clear head and not on autopilot. If I still want to stop after this, that is fine.",
+  "Every exam I have passed came from small, boring sessions that I finished even when I did not feel like it. Right now my brain is asking for something easier. I can give it a short break, or I can keep going for a few more minutes. Typing this out is my way of deciding properly instead of reaching for my phone.",
+  "The site I want to open will still be there in an hour. My exam date will not move. I am writing this to remind myself that I set up this block when I was thinking clearly, and that the person who made that plan knew what I would feel right now. I will respect that, or end it with full awareness.",
+]);
+
+function normalizeTyping(text) {
+  return String(text).replace(/\s+/g, " ").trim();
+}
+
+/** Typed text counts as a match when it equals the target, ignoring extra spaces. */
+function textMatchesTarget(typed, target) {
+  return normalizeTyping(typed) === normalizeTyping(target);
+}
+
+/** How many leading characters are correct, and whether there's a mistake after them. */
+function challengeProgress(typed, target) {
+  const a = String(typed).replace(/\s+/g, " ").replace(/^ /, "");
+  const b = normalizeTyping(target);
+  let correct = 0;
+  while (correct < a.length && correct < b.length && a[correct] === b[correct]) correct++;
+  return { correct, total: b.length, hasError: correct < a.length };
+}
+
 // ---------- Storage ----------
 
 async function loadAll() {
-  const data = await api.storage.local.get(["settings", "blocklist", "state", "stats", "history", "scheduleActive"]);
+  const data = await api.storage.local.get([
+    "settings",
+    "blocklist",
+    "keywords",
+    "state",
+    "stats",
+    "history",
+    "scheduleActive",
+    "scheduleSnoozedUntil",
+    "soundPlaying",
+  ]);
   let history = data.history || {};
   // v0.1 kept only today's numbers in `stats`; fold them into history once.
   if (data.stats && data.stats.date && !history[data.stats.date] && data.stats.focusSessions > 0) {
@@ -234,10 +320,13 @@ async function loadAll() {
   return {
     settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
     blocklist: Array.isArray(data.blocklist) ? data.blocklist : [...DEFAULT_BLOCKLIST],
+    keywords: Array.isArray(data.keywords) ? data.keywords : [],
     state: data.state || { ...IDLE_STATE },
     history,
     stats: { focusSessions: today.sessions, focusMinutes: today.minutes },
     scheduleActive: Boolean(data.scheduleActive),
+    scheduleSnoozedUntil: Number(data.scheduleSnoozedUntil) || 0,
+    soundPlaying: Boolean(data.soundPlaying),
   };
 }
 
@@ -276,5 +365,10 @@ if (typeof module !== "undefined" && module.exports) {
     recordSession,
     computeStreak,
     lastDays,
+    normalizeKeyword,
+    keywordRegex,
+    urlIsBlocked,
+    textMatchesTarget,
+    challengeProgress,
   };
 }

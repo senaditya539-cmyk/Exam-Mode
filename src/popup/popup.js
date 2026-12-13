@@ -17,7 +17,7 @@ function showError(text) {
 
 function render() {
   if (!current) return;
-  const { state, settings, stats, blocklist, history, scheduleActive } = current;
+  const { state, settings, stats, blocklist, history, scheduleActive, soundPlaying } = current;
   document.body.dataset.phase = state.phase;
 
   const labels = { idle: "Ready to focus", focus: "Focus session", break: "Break time" };
@@ -35,6 +35,13 @@ function render() {
   const locked = isLocked(state, settings, scheduleActive);
   $("stop").disabled = locked;
   $("stop").title = locked ? "Strict mode is on" : "";
+  $("unlock-link").classList.toggle("hidden", !(locked && settings.unlockChallenge));
+
+  if (document.activeElement !== $("sound-type")) $("sound-type").value = settings.soundType;
+  if (document.activeElement !== $("sound-volume")) $("sound-volume").value = settings.soundVolume;
+  $("sound-toggle").textContent = soundPlaying ? "❚❚" : "▶";
+  $("sound-toggle").classList.toggle("playing", soundPlaying);
+  $("sound-toggle").setAttribute("aria-label", soundPlaying ? "Pause sound" : "Play sound");
 
   const s = stats.focusSessions;
   const streak = computeStreak(history);
@@ -102,6 +109,30 @@ $("block-site").addEventListener("click", async () => {
     await api.storage.local.set({ blocklist: [...blocklist, currentDomain].sort() });
   }
   await refresh();
+});
+
+async function saveSetting(change) {
+  const { settings } = await loadAll();
+  await api.storage.local.set({ settings: { ...settings, ...change } });
+}
+
+$("sound-toggle").addEventListener("click", async () => {
+  const { soundPlaying } = await loadAll();
+  await send(soundPlaying ? "soundStop" : "soundPlay");
+});
+
+$("sound-type").addEventListener("change", () => saveSetting({ soundType: $("sound-type").value }));
+
+let volumeTimer;
+$("sound-volume").addEventListener("input", () => {
+  clearTimeout(volumeTimer);
+  volumeTimer = setTimeout(() => saveSetting({ soundVolume: Number($("sound-volume").value) }), 60);
+});
+
+$("unlock-link").addEventListener("click", (e) => {
+  e.preventDefault();
+  api.tabs.create({ url: api.runtime.getURL("unlock/unlock.html") });
+  window.close();
 });
 
 $("open-options").addEventListener("click", (e) => {

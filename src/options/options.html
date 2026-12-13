@@ -19,6 +19,7 @@
       <div id="strict-note" class="note hidden" role="status">
         🔒 Strict mode is on and a focus session or scheduled block is running. Removing sites,
         schedules and changing the timer are locked until it ends.
+        <a id="strict-unlock" href="../unlock/unlock.html" class="hidden">Take the unlock challenge</a>
       </div>
 
       <section>
@@ -91,11 +92,36 @@
           <input id="strictMode" type="checkbox" />
           <span>Strict mode: can't stop a focus session or unblock sites until it ends</span>
         </label>
+        <label class="toggle indent">
+          <input id="unlockChallenge" type="checkbox" />
+          <span>Allow ending strict mode early by typing out a paragraph (unlock challenge)</span>
+        </label>
         <label class="toggle">
           <input id="notifications" type="checkbox" />
           <span>Show a notification when a session or break ends</span>
         </label>
         <p id="saved" class="muted saved" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <h2>Focus sounds</h2>
+        <p class="muted">Background noise to help you concentrate. It's generated on your device, so it works offline.</p>
+        <div class="sound-row">
+          <select id="soundType" aria-label="Sound type">
+            <option value="white">White noise: bright, like TV static</option>
+            <option value="pink">Pink noise: softer, like steady rain</option>
+            <option value="brown">Brown noise: deep, like a waterfall</option>
+            <option value="grey">Grey noise: balanced across all pitches</option>
+          </select>
+          <button id="sound-preview" type="button">▶ Preview</button>
+        </div>
+        <label class="volume">Volume
+          <input id="soundVolume" type="range" min="0" max="100" step="1" />
+        </label>
+        <label class="toggle">
+          <input id="soundAutoplay" type="checkbox" />
+          <span>Play automatically during focus sessions</span>
+        </label>
       </section>
 
       <section>
@@ -108,6 +134,21 @@
         <p id="add-error" class="error hidden" role="alert"></p>
         <ul id="blocklist" class="blocklist"></ul>
         <p id="empty" class="muted hidden">No sites blocked yet.</p>
+      </section>
+
+      <section>
+        <h2>Blocked keywords</h2>
+        <p class="muted">
+          Block any page whose address contains a word, on any site. For example, <code>shorts</code> blocks
+          YouTube Shorts while leaving normal YouTube videos open (if YouTube isn't in your blocked sites).
+        </p>
+        <form id="keyword-form" class="add-row">
+          <input id="new-keyword" type="text" placeholder="e.g. shorts" aria-label="Keyword to block" maxlength="40" autocomplete="off" />
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <p id="keyword-error" class="error hidden" role="alert"></p>
+        <div id="keyword-suggestions" class="chips"></div>
+        <ul id="keyword-list" class="blocklist"></ul>
       </section>
 
       <footer class="muted">

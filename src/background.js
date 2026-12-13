@@ -1,4 +1,4 @@
-/* Exam Mode background: timer state machine + site blocking. */
+/* Exam Mode background: timer state machine, site blocking and focus sounds. */
 
 // Chromium service worker: load helpers. Firefox loads them via manifest "scripts".
 if (typeof importScripts === "function" && typeof normalizeDomain === "undefined") {
@@ -9,36 +9,46 @@ const PHASE_ALARM = "exam-mode-phase-end";
 const TICK_ALARM = "exam-mode-badge-tick";
 const SCHEDULE_ALARM = "exam-mode-schedule";
 const BLOCK_RULE_ID = 1;
+const KEYWORD_RULE_ID = 2;
 const BLOCKED_PAGE = "/blocked/blocked.html";
 
 // ---------- Blocking ----------
 
 async function applyBlocking() {
-  const { state, settings, blocklist, scheduleActive } = await loadAll();
-  const active = isBlockingActive(state, settings, scheduleActive) && blocklist.length > 0;
+  const { state, settings, blocklist, keywords, scheduleActive } = await loadAll();
+  const active = isBlockingActive(state, settings, scheduleActive);
+  const regex = keywordRegex(keywords);
+  const redirect = { type: "redirect", redirect: { extensionPath: BLOCKED_PAGE } };
+
+  const addRules = [];
+  if (active && blocklist.length) {
+    addRules.push({
+      id: BLOCK_RULE_ID,
+      priority: 1,
+      action: redirect,
+      condition: { requestDomains: blocklist, resourceTypes: ["main_frame"] },
+    });
+  }
+  if (active && regex) {
+    addRules.push({
+      id: KEYWORD_RULE_ID,
+      priority: 1,
+      action: redirect,
+      condition: { regexFilter: regex, isUrlFilterCaseSensitive: false, resourceTypes: ["main_frame"] },
+    });
+  }
 
   const existing = await api.declarativeNetRequest.getDynamicRules();
-  const addRules = active
-    ? [
-        {
-          id: BLOCK_RULE_ID,
-          priority: 1,
-          action: { type: "redirect", redirect: { extensionPath: BLOCKED_PAGE } },
-          condition: { requestDomains: blocklist, resourceTypes: ["main_frame"] },
-        },
-      ]
-    : [];
-
   await api.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: existing.map((rule) => rule.id),
     addRules,
   });
 
-  if (active) await redirectOpenTabs(blocklist);
+  if (addRules.length) await redirectOpenTabs(blocklist, keywords);
 }
 
 /** Send already-open distracting tabs to the blocked page when a session starts. */
-async function redirectOpenTabs(blocklist) {
+async function redirectOpenTabs(blocklist, keywords) {
   let tabs = [];
   try {
     tabs = await api.tabs.query({});
@@ -48,14 +58,7 @@ async function redirectOpenTabs(blocklist) {
   const blockedUrl = api.runtime.getURL(BLOCKED_PAGE);
   await Promise.all(
     tabs.map(async (tab) => {
-      if (!tab.url || !/^https?:/.test(tab.url)) return;
-      let hostname;
-      try {
-        hostname = new URL(tab.url).hostname;
-      } catch {
-        return;
-      }
-      if (blocklist.some((domain) => hostMatches(hostname, domain))) {
+      if (tab.url && urlIsBlocked(tab.url, blocklist, keywords)) {
         try {
           await api.tabs.update(tab.id, { url: blockedUrl });
         } catch {
@@ -64,6 +67,84 @@ async function redirectOpenTabs(blocklist) {
       }
     })
   );
+}
+
+/**
+ * Sites like YouTube change pages without a full load (e.g. opening a Short),
+ * which network rules never see. Catch those URL changes here.
+ */
+async function checkTabUrl(tabId, url) {
+  if (!url || !/^https?:/.test(url)) return;
+  const { state, settings, blocklist, keywords, scheduleActive } = await loadAll();
+  if (!isBlockingActive(state, settings, scheduleActive)) return;
+  if (urlIsBlocked(url, blocklist, keywords)) {
+    try {
+      await api.tabs.update(tabId, { url: api.runtime.getURL(BLOCKED_PAGE) });
+    } catch {
+      /* tab may have closed */
+    }
+  }
+}
+
+// ---------- Focus sounds ----------
+
+// Firefox's background page has a DOM and can play audio itself.
+// Chrome's service worker can't, so audio runs in an offscreen document.
+const canPlayHere = typeof document !== "undefined" && typeof AudioContext !== "undefined";
+let localPlayer = null;
+let keepAlive = null;
+let creatingOffscreen = null;
+
+async function hasOffscreenDocument() {
+  if (!api.runtime.getContexts) return false;
+  const contexts = await api.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] });
+  return contexts.length > 0;
+}
+
+async function ensureOffscreenDocument() {
+  if (await hasOffscreenDocument()) return;
+  if (!creatingOffscreen) {
+    creatingOffscreen = api.offscreen
+      .createDocument({
+        url: "offscreen/offscreen.html",
+        reasons: ["AUDIO_PLAYBACK"],
+        justification: "Play optional background noise during study sessions.",
+      })
+      .finally(() => {
+        creatingOffscreen = null;
+      });
+  }
+  await creatingOffscreen;
+}
+
+async function sendToSoundEngine(command) {
+  if (canPlayHere) {
+    if (!localPlayer) localPlayer = new NoisePlayer();
+    handleNoiseCommand(localPlayer, command);
+    // Firefox may suspend an idle event page; regular API calls keep it awake while playing.
+    clearInterval(keepAlive);
+    keepAlive = localPlayer.playing ? setInterval(() => api.runtime.getPlatformInfo(), 20000) : null;
+    return;
+  }
+  if (!api.offscreen) return;
+  if (command.cmd !== "play" && !(await hasOffscreenDocument())) return;
+  await ensureOffscreenDocument();
+  await api.runtime.sendMessage({ target: "offscreen", ...command });
+}
+
+async function setSound(playing) {
+  const { settings } = await loadAll();
+  if (playing) {
+    await sendToSoundEngine({
+      cmd: "play",
+      sound: SOUND_TYPES[settings.soundType] ? settings.soundType : "brown",
+      volume: settings.soundVolume / 100,
+    });
+  } else {
+    await sendToSoundEngine({ cmd: "stop" });
+  }
+  await api.storage.local.set({ soundPlaying: playing });
+  return { ok: true, playing };
 }
 
 // ---------- Badge ----------
@@ -103,9 +184,10 @@ async function notify(title, message) {
 
 /** Recompute whether a scheduled window is active and arm an alarm for the next change. */
 async function syncSchedule() {
-  const { settings, scheduleActive: was } = await loadAll();
+  const { settings, scheduleActive: was, scheduleSnoozedUntil } = await loadAll();
   const now = new Date();
-  const active = Boolean(activeSchedule(settings.schedules, now));
+  const snoozed = scheduleSnoozedUntil > now.getTime();
+  const active = Boolean(activeSchedule(settings.schedules, now)) && !snoozed;
 
   await api.alarms.clear(SCHEDULE_ALARM);
   const next = nextScheduleChange(settings.schedules, now);
@@ -124,6 +206,7 @@ async function syncSchedule() {
 // ---------- State machine ----------
 
 async function setPhase(phase, minutes, cycle) {
+  const { state: previous, settings } = await loadAll();
   await api.alarms.clear(PHASE_ALARM);
   await api.alarms.clear(TICK_ALARM);
 
@@ -141,6 +224,11 @@ async function setPhase(phase, minutes, cycle) {
 
   await applyBlocking();
   await updateBadge();
+
+  if (settings.soundAutoplay) {
+    if (phase === "focus") await setSound(true);
+    else if (previous.phase === "focus") await setSound(false);
+  }
   return state;
 }
 
@@ -152,9 +240,27 @@ async function startFocus() {
 async function stopSession({ force = false } = {}) {
   const { settings, state } = await loadAll();
   if (!force && isLocked(state, settings) && state.phase === "focus") {
-    return { error: "Strict mode is on. You can't stop a focus session early." };
+    return {
+      error: settings.unlockChallenge
+        ? "Strict mode is on. Take the unlock challenge to end early."
+        : "Strict mode is on. You can't stop a focus session early.",
+    };
   }
   return setPhase("idle", 0, state.cycle || 0);
+}
+
+/** Called after the user completes the typing challenge: end the session and pause any scheduled block. */
+async function unlockStrict() {
+  const { settings, state } = await loadAll();
+  if (!settings.unlockChallenge) return { error: "The unlock challenge is turned off in settings." };
+  if (state.phase === "focus") await setPhase("idle", 0, state.cycle || 0);
+  const now = new Date();
+  if (activeSchedule(settings.schedules, now)) {
+    // Pause until the current scheduled window ends; it comes back on next time.
+    await api.storage.local.set({ scheduleSnoozedUntil: nextScheduleChange(settings.schedules, now) || 0 });
+  }
+  await syncSchedule();
+  return { ok: true };
 }
 
 async function onPhaseEnded() {
@@ -177,10 +283,12 @@ async function onPhaseEnded() {
   }
 }
 
-/** After a browser restart or worker wake-up, make sure alarms and rules match stored state. */
+/** After a browser restart or extension update, make sure alarms, rules and sound match stored state. */
 async function reconcile() {
   await syncSchedule();
-  const { state } = await loadAll();
+  const { state, settings } = await loadAll();
+  // Audio never survives a restart; resume it only if a focus session with autoplay is still running.
+  await setSound(state.phase === "focus" && settings.soundAutoplay && state.endsAt > Date.now());
   if (state.phase !== "idle" && state.endsAt) {
     if (state.endsAt <= Date.now()) {
       await onPhaseEnded();
@@ -220,8 +328,16 @@ api.alarms.onAlarm.addListener(async (alarm) => {
 
 api.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.settings) syncSchedule(); // schedules may have changed; also re-applies blocking
-  else if (changes.blocklist) applyBlocking();
+  if (changes.settings) {
+    syncSchedule(); // schedules may have changed; also re-applies blocking
+    loadAll().then(({ soundPlaying }) => soundPlaying && setSound(true)); // pick up new sound/volume
+  } else if (changes.blocklist || changes.keywords) {
+    applyBlocking();
+  }
+});
+
+api.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.url) checkTabUrl(tabId, changeInfo.url);
 });
 
 api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -230,7 +346,11 @@ api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     stop: () => stopSession(),
     skipBreak: () => startFocus(),
     endBreak: () => stopSession({ force: true }),
+    unlock: () => unlockStrict(),
+    soundPlay: () => setSound(true),
+    soundStop: () => setSound(false),
   };
+  if (message && message.target === "offscreen") return false; // meant for the audio page
   const handler = handlers[message && message.type];
   if (!handler) return false;
   handler()

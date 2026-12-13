@@ -12,7 +12,7 @@ Thanks for helping out! 🎉
 ## Before opening a pull request
 
 - `npm test` passes
-- `npm run lint` shows no errors (the `background.service_worker` warning is expected: Firefox uses `background.scripts` instead)
+- `npm run lint` shows no errors. Two warnings are expected: `background.service_worker` and the `offscreen` permission are Chrome-only, and Firefox ignores them
 - You've tried your change in at least one Chromium browser **and** Firefox if it touches browser APIs
 - Keep it dependency-free inside `src/` (no bundlers or frameworks), so the extension stays small and easy to review
 

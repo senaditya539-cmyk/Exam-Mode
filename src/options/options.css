@@ -197,6 +197,60 @@ input[type="time"] {
   align-items: center;
 }
 
+.indent {
+  padding-left: 24px;
+}
+
+.sound-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sound-row select {
+  flex: 1;
+  min-width: 220px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.volume input {
+  flex: 1;
+  accent-color: var(--primary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chips button {
+  padding: 3px 10px;
+  font-size: 12px;
+  border-radius: 99px;
+}
+
+.note a {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
 .note {
   background: var(--bg);
   border: 1px solid var(--primary);

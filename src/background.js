@@ -7,14 +7,15 @@ if (typeof importScripts === "function" && typeof normalizeDomain === "undefined
 
 const PHASE_ALARM = "exam-mode-phase-end";
 const TICK_ALARM = "exam-mode-badge-tick";
+const SCHEDULE_ALARM = "exam-mode-schedule";
 const BLOCK_RULE_ID = 1;
 const BLOCKED_PAGE = "/blocked/blocked.html";
 
 // ---------- Blocking ----------
 
 async function applyBlocking() {
-  const { state, settings, blocklist } = await loadAll();
-  const active = isBlockingActive(state, settings) && blocklist.length > 0;
+  const { state, settings, blocklist, scheduleActive } = await loadAll();
+  const active = isBlockingActive(state, settings, scheduleActive) && blocklist.length > 0;
 
   const existing = await api.declarativeNetRequest.getDynamicRules();
   const addRules = active
@@ -68,9 +69,10 @@ async function redirectOpenTabs(blocklist) {
 // ---------- Badge ----------
 
 async function updateBadge() {
-  const { state } = await loadAll();
+  const { state, scheduleActive } = await loadAll();
   if (state.phase === "idle" || !state.endsAt) {
-    await api.action.setBadgeText({ text: "" });
+    await api.action.setBadgeText({ text: scheduleActive ? "ON" : "" });
+    if (scheduleActive) await api.action.setBadgeBackgroundColor({ color: "#4F46E5" });
     return;
   }
   const minutesLeft = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 60000));
@@ -95,6 +97,28 @@ async function notify(title, message) {
   } catch {
     /* notifications may be disabled at OS level */
   }
+}
+
+// ---------- Schedules ----------
+
+/** Recompute whether a scheduled window is active and arm an alarm for the next change. */
+async function syncSchedule() {
+  const { settings, scheduleActive: was } = await loadAll();
+  const now = new Date();
+  const active = Boolean(activeSchedule(settings.schedules, now));
+
+  await api.alarms.clear(SCHEDULE_ALARM);
+  const next = nextScheduleChange(settings.schedules, now);
+  if (next) api.alarms.create(SCHEDULE_ALARM, { when: next });
+
+  if (active !== was) {
+    await api.storage.local.set({ scheduleActive: active });
+    const slot = activeSchedule(settings.schedules, now);
+    if (active) await notify("Study time 📚", `Scheduled block is on until ${slot.end}. Distracting sites are blocked.`);
+    else await notify("Scheduled block finished", "Distracting sites are unblocked. Nice work!");
+  }
+  await applyBlocking();
+  await updateBadge();
 }
 
 // ---------- State machine ----------
@@ -127,24 +151,19 @@ async function startFocus() {
 
 async function stopSession({ force = false } = {}) {
   const { settings, state } = await loadAll();
-  if (!force && settings.strictMode && state.phase === "focus") {
+  if (!force && isLocked(state, settings) && state.phase === "focus") {
     return { error: "Strict mode is on. You can't stop a focus session early." };
   }
   return setPhase("idle", 0, state.cycle || 0);
 }
 
 async function onPhaseEnded() {
-  const { settings, state, stats } = await loadAll();
+  const { settings, state, history } = await loadAll();
 
   if (state.phase === "focus") {
     const cycle = (state.cycle || 0) + 1;
-    await api.storage.local.set({
-      stats: {
-        date: stats.date,
-        focusSessions: stats.focusSessions + 1,
-        focusMinutes: stats.focusMinutes + settings.focusMinutes,
-      },
-    });
+    await api.storage.local.set({ history: recordSession(history, settings.focusMinutes) });
+    await api.storage.local.remove("stats"); // migrated into history
     const isLong = cycle % settings.sessionsBeforeLongBreak === 0;
     const breakMinutes = isLong ? settings.longBreakMinutes : settings.breakMinutes;
     await setPhase("break", breakMinutes, cycle);
@@ -160,6 +179,7 @@ async function onPhaseEnded() {
 
 /** After a browser restart or worker wake-up, make sure alarms and rules match stored state. */
 async function reconcile() {
+  await syncSchedule();
   const { state } = await loadAll();
   if (state.phase !== "idle" && state.endsAt) {
     if (state.endsAt <= Date.now()) {
@@ -194,13 +214,14 @@ api.runtime.onStartup.addListener(reconcile);
 
 api.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === PHASE_ALARM) await onPhaseEnded();
+  else if (alarm.name === SCHEDULE_ALARM) await syncSchedule();
   else if (alarm.name === TICK_ALARM) await updateBadge();
 });
 
 api.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && (changes.blocklist || changes.settings)) {
-    applyBlocking();
-  }
+  if (area !== "local") return;
+  if (changes.settings) syncSchedule(); // schedules may have changed; also re-applies blocking
+  else if (changes.blocklist) applyBlocking();
 });
 
 api.runtime.onMessage.addListener((message, _sender, sendResponse) => {

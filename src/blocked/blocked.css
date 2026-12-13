@@ -23,6 +23,12 @@ h1 {
   margin: 18px 0;
 }
 
+.exam {
+  font-weight: 600;
+  color: var(--primary);
+  margin: -8px 0 18px;
+}
+
 blockquote {
   margin: 0 0 24px;
   font-style: italic;

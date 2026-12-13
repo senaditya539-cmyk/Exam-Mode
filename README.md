@@ -25,18 +25,27 @@ Most focus tools are locked to one browser, hide basic blocking behind a paywall
 
 - ⏱️ **Pomodoro timer**: focus, short break, and a long break every few sessions (all adjustable)
 - 🚫 **Site blocker**: blocked sites (and their subdomains) redirect to a calm "back to studying" page during focus sessions
-- 🔒 **Strict mode**: no stopping a session early and no unblocking sites until it ends
+- 📅 **Exam countdown**: add your exam dates and see "DBMS in 3 days" in the popup and on the blocked page
+- 🗓️ **Study schedule**: block sites automatically at set times (for example, weekdays 6–9 PM), even if you forget to start a session. Overnight windows work too
+- 🔥 **Streaks and weekly stats**: a daily streak in the popup and a 7-day focus chart in settings
+- 🔒 **Strict mode**: no stopping a session early and no unblocking sites or removing schedules until it ends
 - ➕ **One-click block**: block the site you're on straight from the popup
 - 🔔 **Notifications** when a session or break ends
-- 📊 **Daily stats**: sessions completed and minutes focused today
 - 🌙 **Light and dark mode** that follows your system
 - 🛡️ **Private by design**: no accounts, no analytics, no network requests. Data lives in your browser's local storage
 
 ## Screenshots
 
-| Blocked page | Settings |
+| Popup | Blocked page |
 | --- | --- |
-| ![Blocked page](docs/blocked-page.png) | ![Settings](docs/settings.png) |
+| ![Popup](docs/popup.png) | ![Blocked page](docs/blocked-page.png) |
+
+<details>
+<summary>Settings page</summary>
+
+![Settings](docs/settings.png)
+
+</details>
 
 ## Install
 
@@ -92,8 +101,11 @@ Blocking uses the `declarativeNetRequest` API: when a focus session starts, one 
 ## Roadmap
 
 - [ ] Publish on Firefox Add-ons and Edge Add-ons, then the Chrome Web Store
-- [ ] Scheduled study sessions (for example, weekdays 6–9 PM)
-- [ ] Weekly focus history and streaks
+- [x] Scheduled study sessions (for example, weekdays 6–9 PM)
+- [x] Weekly focus history and streaks
+- [x] Exam countdown
+- [ ] Keyword blocking (for example, any URL containing "shorts" or "reels")
+- [ ] Unlock challenge for ending strict sessions early
 - [ ] Allow-list mode (block everything except study sites)
 - [ ] Import/export settings
 - [ ] Translations
